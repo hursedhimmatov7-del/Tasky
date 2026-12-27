@@ -1,26 +1,290 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  --font-sans: var(--font-onest), system-ui, sans-serif;
+  --tracking-tight: -.035em;
+  --color-canvas: #fff;
+  --color-panel: #fff;
+  --color-raised: #f3f3f7;
+  --color-line: #e2e2ea;
+  --color-ink: #181818;
+  --color-muted: #686872;
+  --color-accent: #181818;
+  --color-accent-hover: #3a3a42;
+  --color-pill: #fff;
+  --color-glow: #a48bff;
+  --color-danger: #cf2335;
+  --color-danger-soft: #ffecec;
+  --color-danger-solid: #cf2335;
+  --color-done: #12a87b;
+  --color-warm: #ff7d4d;
+  --color-sky: #57a6ff;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --animate-rise: rise .6s var(--ease-out) backwards;
+  --animate-lift: lift .9s var(--ease-out) backwards;
+  --animate-drop: drop .45s var(--ease-out) backwards;
+  --animate-shimmer: shimmer 1.6s linear infinite;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  @keyframes rise {
+    from { opacity: 0; translate: 0 14px; }
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  @keyframes lift {
+    from { translate: 0 110%; }
+  }
+
+  @keyframes drop {
+    from { opacity: 0; scale: .94; }
+  }
+
+  @keyframes shimmer {
+    to { background-position: -200% 0; }
   }
 }
 
+/* Цвета людей и проектов взяты из радужных бликов на хроме */
+:root {
+  color-scheme: light;
+  --shine: linear-gradient(110deg, #6fbfff, #b39dff 35%, #ff8f6b 65%, #6fbfff);
+  --tone-1: #bcdcff;
+  --tone-2: #ffcbb3;
+  --tone-3: #d6cbfa;
+  --tone-4: #b9ebe1;
+  --tone-5: #ffe0a3;
+  --tone-6: #f9c6dc;
+}
+
+/* .night делает тёмным отдельный блок, а data-theme всю страницу */
+:root[data-theme='dark'], .night {
+  color-scheme: dark;
+  --color-canvas: #161617;
+  --color-panel: #1e1e20;
+  --color-raised: #28282c;
+  --color-line: #38383f;
+  --color-ink: #fff;
+  --color-muted: #a5a5b0;
+  --color-accent: #fff;
+  --color-accent-hover: #d5d5de;
+  --color-pill: #46464e;
+  --color-danger: #ff8a8f;
+  --color-danger-soft: #43201f;
+  --color-done: #48d6a8;
+  --color-warm: #ff9a73;
+  --color-sky: #7dbcff;
+}
+
+.night {
+  background: #161617;
+  color: #fff;
+}
+
+:root[data-theme='dark'] .night {
+  background: #1e1e21;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+@layer base {
+  h1, h2, h3, a, button, summary, label, legend, dt {
+    font-weight: 500;
+  }
+
+  a .text-muted, button .text-muted {
+    font-weight: 400;
+  }
+}
+
+a, button, summary, select, input, textarea {
+  transition: color .2s, background-color .2s, border-color .2s, box-shadow .2s, opacity .2s, scale .2s var(--ease-out);
+}
+
+button:not(:disabled), select:not(:disabled), summary {
+  cursor: pointer;
+}
+
+button:not(:disabled):active, a.rounded-full:active, summary:active {
+  scale: .96;
+}
+
+/* Радужная кромка у карточек под курсором, как блик на хроме */
+.shine {
+  position: relative;
+}
+
+.shine::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: var(--shine) 0 0 / 300% 100%;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s, background-position 1.2s var(--ease-out);
+}
+
+.shine:hover::after, .shine:focus-visible::after {
+  opacity: 1;
+  background-position: 100% 0;
+}
+
+/* Плашка под активной вкладкой переезжает к новой, а не перескакивает */
+.tabs {
+  position: relative;
+  isolation: isolate;
+  anchor-scope: --tab;
+}
+
+.tabs :is([aria-current='page'], [aria-pressed='true']) {
+  color: var(--color-ink);
+  background: var(--pill);
+  scroll-initial-target: nearest;
+}
+
+@supports (anchor-scope: --tab) {
+  .tabs :is([aria-current='page'], [aria-pressed='true']) {
+    anchor-name: --tab;
+    background: none;
+  }
+
+  .tabs::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    position-anchor: --tab;
+    top: anchor(top);
+    left: anchor(left);
+    width: anchor-size(width);
+    height: anchor-size(height);
+    border-radius: var(--pill-radius, 99px);
+    background: var(--pill);
+    transition: top .4s var(--ease-out), left .4s var(--ease-out), width .4s var(--ease-out), height .4s var(--ease-out);
+  }
+}
+
+/* Мягкое цветное свечение в тёмном блоке */
+.aurora::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -40% -10% auto;
+  height: 90%;
+  background:
+    radial-gradient(closest-side, #6fbfff55, transparent) 12% 40% / 46% 90% no-repeat,
+    radial-gradient(closest-side, #b39dff66, transparent) 60% 10% / 52% 100% no-repeat,
+    radial-gradient(closest-side, #ff8f6b40, transparent) 96% 50% / 40% 80% no-repeat;
+  animation: aurora 16s ease-in-out infinite alternate;
+}
+
+@keyframes aurora {
+  to { translate: -6% 12%; scale: 1.12 .94; }
+}
+
+/* Прогресс дорисовывается от нуля при появлении */
+.ring-arc {
+  transition: stroke-dasharray .9s var(--ease-out), stroke-dashoffset .9s var(--ease-out);
+
+  @starting-style {
+    stroke-dasharray: 0 100;
+  }
+}
+
+.progress-line {
+  transform-origin: left;
+  animation: grow .9s var(--ease-out) backwards;
+}
+
+@keyframes grow {
+  from { transform: scaleX(0); }
+}
+
+/* Смена темы раскрывается кругом от кнопки */
+.theme-change::view-transition-old(root) {
+  animation: none;
+}
+
+.theme-change::view-transition-new(root) {
+  animation: theme-circle .7s var(--ease-out);
+  mix-blend-mode: normal;
+}
+
+@keyframes theme-circle {
+  from { clip-path: circle(0 at var(--x) var(--y)); }
+  to { clip-path: circle(150vmax at var(--x) var(--y)); }
+}
+
+/* На главной блоки и сценки двигаются вместе с прокруткой */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 100%;
+  }
+
+  .unfold {
+    animation: unfold linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 35%;
+  }
+
+  .scene {
+    view-timeline: --scene;
+  }
+
+  .scene * {
+    animation-timeline: --scene;
+    animation-range: entry 70% cover 55%;
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: both;
+  }
+
+  .scene-travel { animation-name: scene-travel; }
+  .scene-ring { animation-name: scene-ring; }
+  .scene-check { animation-name: scene-check; }
+  .scene-left { animation-name: scene-left; }
+  .scene-right { animation-name: scene-right; }
+}
+
+@keyframes reveal {
+  from { opacity: 0; translate: 0 48px; }
+}
+
+@keyframes unfold {
+  from { clip-path: inset(6% 7% 0 round 6rem); }
+  to { clip-path: inset(0 round 2.5rem); }
+}
+
+@keyframes scene-travel {
+  0% { translate: calc(-200% - 1rem); }
+  25%, 75% { rotate: -5deg; }
+  50% { translate: calc(-100% - .5rem); rotate: 0deg; }
+  100% { translate: 0; }
+}
+
+@keyframes scene-ring {
+  from { stroke-dasharray: 1 14; }
+}
+
+@keyframes scene-check {
+  0%, 75% { opacity: 0; scale: .4; }
+}
+
+@keyframes scene-left {
+  0% { opacity: 0; translate: -36px 12px; }
+  45%, 100% { opacity: 1; translate: 0; }
+}
+
+@keyframes scene-right {
+  0%, 45% { opacity: 0; translate: 36px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation: none !important;
+    transition: none !important;
+  }
 }

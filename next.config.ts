@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
     agentFeedback: true,
+    // Сессия живёт в браузере, поэтому Next не может проверить мгновенные переходы на сервере
+    instantInsights: { validationLevel: 'manual-warning' },
   },
   cacheComponents: true,
   partialPrefetching: true,

@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tasky
 
-## Getting Started
+Трекер задач для команды: пространства, проекты, доска, список, циклы, модули, комментарии и уведомления. Это фронтенд для бэкенда `task-management-backend`, сам бэкенд не изменён.
 
-First, run the development server:
+## Запуск
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Сайт откроется на http://localhost:5173. Порт фиксированный: этот адрес бэкенд ждёт в `FRONTEND_URL`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Переменная | Что это |
+| --- | --- |
+| `NEXT_PUBLIC_API_URL` | адрес API, по умолчанию `http://localhost:3000/api/v1` |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | ID для входа через Google, без него кнопки не будет |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`npm run build` собирает проект, `npm run lint` проверяет код.
 
-## Learn More
+## Структура
 
-To learn more about Next.js, take a look at the following resources:
+```
+app/                 страницы Next.js, папка (app) доступна только после входа
+  (app)/w/[slug]     пространство: проекты, участники, уведомления, настройки
+  .../p/[projectId]  проект: доска, список, циклы, модули, настройки
+components/          общие части страниц
+tanstack/            запросы к API и сессия
+types/               типы
+utils/               контексты, даты, фильтры, переводы
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+В `utils/translations.ts` лежат английский и таджикский, ключом служит русский текст.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Запросы
 
-## Deploy on Vercel
+Каждый запрос в `tanstack` это обычная функция, которая получает токен первым аргументом. Перехватчиков axios нет. Страницы вызывают запросы через `authorizedRequest`:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```ts
+const cycles = useQuery({
+  queryKey: ['cycles', slug, project.id],
+  queryFn: () => authorizedRequest((token) => getCycles(token, slug, project.id)),
+})
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Если сервер ответил 401, `authorizedRequest` один раз обновит токен и повторит запрос.
